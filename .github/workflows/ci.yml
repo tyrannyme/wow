@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WOWLUA_LS_VERSION: 0.41.0
+  WOWLUA_LS_SHA256: 91e267838431fd56cce36ff3a05cc6fd40f287ed2fa3318f0285ec7f56c95c42
+  SHELLCHECK_VERSION: 0.12.0
+  SHELLCHECK_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the checkers
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o wowlua_ls "https://github.com/TradeSkillMaster/wowlua-ls/releases/download/v$WOWLUA_LS_VERSION/wowlua_ls-x86_64-unknown-linux-gnu"
+          curl -fsSL -o shellcheck.tar.xz "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.linux.x86_64.tar.xz"
+          printf '%s  %s\n' "$WOWLUA_LS_SHA256" wowlua_ls "$SHELLCHECK_SHA256" shellcheck.tar.xz | sha256sum -c
+          tar xJf shellcheck.tar.xz
+          install -m 755 wowlua_ls "shellcheck-v$SHELLCHECK_VERSION/shellcheck" "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check the addons
+        run: scripts/check
+
+      - name: Check the scripts
+        run: shellcheck scripts/{check,lib.sh,link,log,new,sync-ui-source}
+
+      - name: Check a new addon made from the template
+        run: |
+          scripts/new Example
+          scripts/check addons/TyrExample

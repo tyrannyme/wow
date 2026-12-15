@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: TyrFish
+## Notes: Cast and reel in with one key while a fishing pole is equipped, and loot catches automatically.
+## Version: 0.1.0
+## SavedVariables: TyrFishDB
+
+TyrFish.lua

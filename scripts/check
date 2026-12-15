@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Check addons with wowlua-ls: Forever API, secret values, TOCs and XML. Exits 1 on any finding.
+# With no arguments, checks every addon.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+
+if ! command -v wowlua_ls >/dev/null; then
+	echo "wowlua_ls isn't installed. Get it from https://github.com/TradeSkillMaster/wowlua-ls/releases and put it on your PATH as wowlua_ls." >&2
+	exit 1
+fi
+
+if (($#)); then
+	paths=("$@")
+else
+	paths=("$ROOT"/addons/*/)
+fi
+
+status=0
+for path in "${paths[@]}"; do
+	wowlua_ls check "${path%/}" || status=1
+done
+exit $status

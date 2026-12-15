@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: TyrBingo
+## Notes: A 4x4 bingo card of things that happen while you play. Squares fill in by themselves.
+## Version: 0.1.0
+## SavedVariables: TyrBingoDB
+## SavedVariablesPerCharacter: TyrBingoCardDB
+
+TyrBingo.lua
+Squares.lua
+Card.lua
+UI.lua
+Settings.lua
+Triggers.lua

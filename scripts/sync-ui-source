@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Clone or update Blizzard's UI source for the Forever client into .repos/wow-ui-source,
+# and list the files the new build changed.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+
+dir=$ROOT/.repos/wow-ui-source
+if [[ ! -d $dir/.git ]]; then
+	git clone -q -b forever --depth 1 https://github.com/Gethe/wow-ui-source "$dir"
+	echo "wow-ui-source: $(git -C "$dir" log -1 --format=%s)"
+	exit 0
+fi
+
+old=$(git -C "$dir" rev-parse HEAD)
+git -C "$dir" fetch -q --depth 1 origin forever
+git -C "$dir" reset -q --hard FETCH_HEAD
+new=$(git -C "$dir" rev-parse HEAD)
+echo "wow-ui-source: $(git -C "$dir" log -1 --format=%s)"
+
+if [[ $old != "$new" ]]; then
+	echo "Changed since the last sync (https://github.com/Gethe/wow-ui-source/compare/$old...$new):"
+	gh api "repos/Gethe/wow-ui-source/compare/$old...$new" --jq '.files[] | "  \(.status)\t\(.filename)"'
+fi

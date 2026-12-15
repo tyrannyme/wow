@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: TyrVendor
+## Notes: Sells grey items and repairs your gear when you open a vendor.
+## Version: 0.1.0
+
+TyrVendor.lua

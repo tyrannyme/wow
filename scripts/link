@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Symlink every addons/* folder into the game's AddOns folder, and remove links to addons that no longer exist.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+require_wow_dir
+
+addons_dir=$WOW_DIR/Interface/AddOns
+mkdir -p "$addons_dir"
+
+added=0
+for dir in "$ROOT"/addons/*/; do
+	dir=${dir%/}
+	name=$(basename "$dir")
+	target=$addons_dir/$name
+	if [[ -L $target ]]; then
+		old=$(readlink "$target")
+		[[ $old == "$dir" ]] && continue
+		ln -sfn "$dir" "$target"
+		echo "Linked $name. It pointed to $old before."
+		continue
+	elif [[ -e $target ]]; then
+		echo "Skipped $name: a real folder is already installed there. Remove it to use this checkout." >&2
+		continue
+	fi
+	ln -s "$dir" "$target"
+	echo "Linked $name."
+	added=1
+done
+
+for link in "$addons_dir"/*; do
+	if [[ -L $link && $(readlink "$link") == "$ROOT/addons/"* && ! -e $link ]]; then
+		rm "$link"
+		echo "Removed the link to $(basename "$link"), which is gone from addons/."
+	fi
+done
+
+if ((added)); then
+	echo "Restart the game to load new addons: /reload doesn't pick up new addon folders."
+fi

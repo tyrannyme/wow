@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: DevLog
+## Notes: Development only. Records Lua errors, blocked actions, Lua warnings and DevLog() calls for scripts/log.
+## Category: Development Tools
+## Version: 0.1.0
+## SavedVariables: DevLogDB
+## LoadSavedVariablesFirst: 1
+
+DevLog.lua

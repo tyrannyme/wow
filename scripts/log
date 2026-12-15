@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Print what !DevLog recorded in the latest UI session: errors, blocked actions, Lua warnings and DevLog() lines.
+# Usage: scripts/log [--all] [AddonName]
+# The game writes it on /reload, logout or exit, so this shows the session before the last reload.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+require_wow_dir
+
+shopt -s nullglob
+files=("$WOW_DIR"/WTF/Account/*/SavedVariables/'!DevLog.lua')
+if ((${#files[@]} == 0)); then
+	echo "No DevLog data yet. Enable !DevLog in the game, then /reload." >&2
+	exit 1
+fi
+
+for file in "${files[@]}"; do
+	echo "Saved $(date -r "$file" '+%Y-%m-%d %H:%M:%S') ($file)"
+	luajit "$ROOT/scripts/log.lua" "$file" "$@"
+done

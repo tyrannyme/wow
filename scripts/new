@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Create addons/Tyr<What> from template/, and link it into the game if WOW_DIR is set.
+# Usage: scripts/new <What>, for example "scripts/new Mail" for TyrMail.
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+
+what=${1:?usage: scripts/new <What>, for example Mail for TyrMail}
+what=${what#Tyr}
+if [[ ! $what =~ ^[A-Z][A-Za-z0-9]*$ ]]; then
+	echo "Addons are named Tyr plus what they do, like TyrFish. Give the second part in letters and digits, starting with a capital." >&2
+	exit 1
+fi
+name=Tyr$what
+dest=$ROOT/addons/$name
+if [[ -e $dest ]]; then
+	echo "$dest already exists." >&2
+	exit 1
+fi
+
+cp -R "$ROOT/template" "$dest"
+for file in "$dest"/*__NAME__*; do
+	mv "$file" "${file//__NAME__/$name}"
+done
+sed -i "s/__NAME__/$name/g" "$dest"/*.toc "$dest"/*.lua "$dest"/*.md
+
+echo "Created addons/$name. Describe it in its README.md and TOC, and add it to the table in the main README."
+if [[ -n ${WOW_DIR:-} ]]; then
+	"$ROOT/scripts/link"
+fi

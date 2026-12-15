@@ -1,0 +1,7 @@
+{
+	"addonRoot": true,
+	"flavors": ["forever"],
+	"globals": {
+		"write": ["DevLog"]
+	}
+}
