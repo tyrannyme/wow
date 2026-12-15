@@ -9,6 +9,8 @@ Addons for World of Warcraft: Forever (client 1.60.x, `## Interface: 16001`). Fo
 - `template/`: what `scripts/new` copies. Addons log through a local `log(...)`, also `ns.log(...)` in addons with several files, which forwards to `DevLog` when it's installed.
 - `.repos/wow-ui-source/`: Blizzard's UI source for the Forever client (gitignored).
 
+The main `README.md` is for players too: what each addon does and how to install it. Setup, tools and anything else about the code goes in `CONTRIBUTING.md`.
+
 ## Scripts
 
 The scripts that touch the game read `WOW_DIR`, its `_forever_` folder, from the environment or from `.env` (see `.env.example`).

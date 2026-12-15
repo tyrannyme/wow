@@ -6,20 +6,47 @@ Bug fixes and small improvements are welcome. For a new addon or a bigger change
 
 - Fixes, especially for things that broke after a game update.
 - Making an addon work in another language.
-- New bingo squares. [TyrBingo's page](addons/TyrBingo/README.md#adding-a-square) says how to add one.
+- New bingo squares. [Adding a bingo square](#adding-a-bingo-square) says how.
 - New addons that do one job and need no setup.
 
 Out of scope: anything that plays the game for you, big interface replacements, and other WoW versions.
 
 ## Setup
 
-[The main README](README.md#work-on-them) has the tools you need and the commands to link the addons into your game.
+Addons are plain Lua, so there's nothing to build. The scripts are written for Linux and link this checkout into the game, so a `/reload` picks up your edits. They need:
+
+- [wowlua_ls](https://github.com/TradeSkillMaster/wowlua-ls/releases), which checks the Lua against the game's API;
+- LuaJIT, for `scripts/log`;
+- the [GitHub CLI](https://cli.github.com), for `scripts/sync-ui-source`.
+
+```sh
+git clone https://github.com/tyrannyme/wow.git
+cd wow
+cp .env.example .env   # then set WOW_DIR to your _forever_ folder
+scripts/link           # link every addon into the game
+scripts/check          # check every addon
+```
+
+| Where | What's there |
+| --- | --- |
+| [`addons/`](addons) | One folder per addon, ready to copy into the game. |
+| [`addons/!DevLog/`](addons/!DevLog) | Records errors and log lines while you test. `scripts/log` prints them. |
+| [`template/`](template) | What a new addon starts as. |
+| [`scripts/`](scripts) | Create, link and check addons, and read the log. |
+| [`docs/api-changes.md`](docs/api-changes.md) | How to find out what a game update changed. |
 
 ## Names
 
 Every addon is named Tyr plus what it does: `TyrFish`, `TyrVendor`, `TyrBingo`. Use the same name for the folder, the TOC, the main Lua file and the saved variable (`TyrFishDB`). Slash commands are short: `/t` plus what it does, like `/tfish`.
 
 `scripts/new Mail` creates `addons/TyrMail` with all of that in place.
+
+## Adding a bingo square
+
+1. Add it to the list in [Squares.lua](addons/TyrBingo/Squares.lua), with an `id` that no other square has. Each card takes 5 everyday, 4 mishap, 4 exploration and 3 fishing squares.
+2. In [Triggers.lua](addons/TyrBingo/Triggers.lua), call `ns.advance("<id>")` when it happens. Use `ns.addDistinct("<id>", value)` to count different things, such as zones.
+
+Don't rename or remove an `id` without a reason: a saved card that has it is replaced by a new one.
 
 ## Test a change
 

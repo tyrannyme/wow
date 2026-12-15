@@ -16,10 +16,3 @@ If your game isn't in English, "Rest at a campfire" never fills in: the addon lo
 | `/tbingo new` | Deal a new card now. Your current card is gone. |
 | `/tbingo daily` | Get a new card every day. This is the default. |
 | `/tbingo manual` | Keep your card until you ask for a new one. |
-
-## Adding a square
-
-1. Add it to the list in [Squares.lua](Squares.lua), with an `id` that no other square has. Each card takes 5 everyday, 4 mishap, 4 exploration and 3 fishing squares.
-2. In [Triggers.lua](Triggers.lua), call `ns.advance("<id>")` when it happens. Use `ns.addDistinct("<id>", value)` to count different things, such as zones.
-
-Don't rename or remove an `id` without a reason: a saved card that has it is replaced by a new one.
